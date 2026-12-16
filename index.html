@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -26,9 +25,7 @@ header{
  justify-content:center;
  gap:12px;
 }
-.logo{
- font-size:43px;
-}
+.logo{font-size:43px}
 .brand h1{
  font-size:clamp(21px,5vw,34px);
  margin:0;
@@ -187,7 +184,11 @@ nav button.active,nav button:hover{
 .purple{background:linear-gradient(135deg,#d42aff,#6410d8)}
 .orange{background:linear-gradient(135deg,#ff9d16,#e83b00)}
 .card h3{font-size:17px;margin:7px 0}
-.card p{font-size:13px;color:#68738b;min-height:32px}
+.card p{
+ font-size:13px;
+ color:#68738b;
+ min-height:32px;
+}
 .version{
  display:inline-block;
  background:#eaf0ff;
@@ -223,6 +224,12 @@ nav button.active,nav button:hover{
  background:white;
  border-radius:15px;
 }
+.status{
+ text-align:center;
+ color:#68738b;
+ padding:15px;
+ font-size:14px;
+}
 .info-section{
  background:white;
  border-radius:16px;
@@ -257,6 +264,8 @@ footer a{color:white}
  padding:25px;
  text-align:center;
  position:relative;
+ max-height:90vh;
+ overflow:auto;
 }
 .close{
  position:absolute;
@@ -332,55 +341,15 @@ footer a{color:white}
 
  <section id="apps">
   <div class="section-title">
-   <h2>⭐ Popular Apps</h2>
+   <h2>⭐ All Apps</h2>
    <button onclick="showAll()">View All →</button>
   </div>
 
-  <div class="apps" id="appList">
-
-   <article class="card" data-name="LB Video MP3 Player"
-    data-category="Media">
-    <div class="app-icon blue">▶</div>
-    <h3>LB Video MP3 Player</h3>
-    <p>Video & Audio Player</p>
-    <span class="version">Version 1.0.0</span>
-    <div class="actions">
-     <button class="download"
-      onclick="downloadApp('lb')">⬇ Download APK</button>
-     <button class="details"
-      onclick="showDetails('lb')">App Details</button>
-    </div>
-   </article>
-
-   <article class="card" data-name="LT Media Player"
-    data-category="Media">
-    <div class="app-icon purple">♫</div>
-    <h3>LT Media Player</h3>
-    <p>Music & Media Player</p>
-    <span class="version">Version 1.0.0</span>
-    <div class="actions">
-     <button class="download"
-      onclick="downloadApp('lt')">⬇ Download APK</button>
-     <button class="details"
-      onclick="showDetails('lt')">App Details</button>
-    </div>
-   </article>
-
-   <article class="card" data-name="HTML TOOL PRO"
-    data-category="Tools">
-    <div class="app-icon orange" style="font-size:25px">HTML</div>
-    <h3>HTML TOOL PRO</h3>
-    <p>HTML Editor & APK Builder</p>
-    <span class="version">Web App</span>
-    <div class="actions">
-     <button class="download"
-      onclick="openHTMLTool()">🌐 Open Website</button>
-     <button class="details"
-      onclick="showDetails('html')">App Details</button>
-    </div>
-   </article>
-
+  <div class="status" id="loadStatus">
+   Loading apps from GitHub...
   </div>
+
+  <div class="apps" id="appList"></div>
  </section>
 
  <section class="info-section" id="about">
@@ -425,51 +394,22 @@ footer a{color:white}
 </div>
 
 <script>
+const GITHUB_API =
+ "https://api.github.com/repos/jaydebbarua05-ship-it/JAYDEB-DIGITAL-APPS/releases?per_page=100";
 
-// ADD YOUR REAL APK LINKS HERE WHEN READY
-const APK_LINKS = {
- lb: "",
- lt: ""
-};
-
-// HTML TOOL PRO website
 const HTML_TOOL_URL =
  "https://jaydebbarua05-ship-it.github.io/HTML-TOOL-PRO/";
 
-// App information
-const APP_INFO = {
- lb:{
-  name:"LB Video MP3 Player",
-  description:"Play your favourite video and audio files with LB Video MP3 Player.",
-  version:"Version 1.0.0",
-  icon:"▶",
-  color:"blue"
- },
- lt:{
-  name:"LT Media Player",
-  description:"Enjoy music and media with LT Media Player.",
-  version:"Version 1.0.0",
-  icon:"♫",
-  color:"purple"
- },
- html:{
-  name:"HTML TOOL PRO",
-  description:"Create and edit HTML websites and build Android APK packages.",
-  version:"Online Website",
-  icon:"HTML",
-  color:"orange"
- }
-};
+let allApps = [];
+let currentCategory = "All";
 
 document.getElementById("year").textContent =
  new Date().getFullYear();
 
-// Navigation
 function goTo(id,button){
  const target=document.getElementById(id);
- if(target){
-  target.scrollIntoView({behavior:"smooth"});
- }
+ if(target) target.scrollIntoView({behavior:"smooth"});
+
  if(button){
   document.querySelectorAll("nav button").forEach(b=>{
    b.classList.remove("active");
@@ -478,92 +418,263 @@ function goTo(id,button){
  }
 }
 
-// Search
-function searchApps(){
+function getCategory(name){
+ const n=name.toLowerCase();
+
+ if(n.includes("media") || n.includes("video") ||
+    n.includes("music") || n.includes("audio") ||
+    n.includes("player")){
+  return "Media";
+ }
+
+ if(n.includes("tool") || n.includes("builder") ||
+    n.includes("editor")){
+  return "Tools";
+ }
+
+ return "Other";
+}
+
+function getIcon(name){
+ const n=name.toLowerCase();
+
+ if(n.includes("video") || n.includes("player"))
+  return {icon:"▶",color:"blue"};
+
+ if(n.includes("music") || n.includes("audio"))
+  return {icon:"♫",color:"purple"};
+
+ if(n.includes("tool") || n.includes("builder"))
+  return {icon:"⚙",color:"orange"};
+
+ return {icon:"📱",color:"blue"};
+}
+
+function makeAppCard(app){
+ const card=document.createElement("article");
+ card.className="card";
+ card.dataset.name=app.name.toLowerCase();
+ card.dataset.category=app.category;
+
+ const icon=getIcon(app.name);
+
+ const appIcon=document.createElement("div");
+ appIcon.className="app-icon "+icon.color;
+ appIcon.textContent=icon.icon;
+
+ const title=document.createElement("h3");
+ title.textContent=app.name;
+
+ const description=document.createElement("p");
+ description.textContent=app.description;
+
+ const version=document.createElement("span");
+ version.className="version";
+ version.textContent=app.version;
+
+ const actions=document.createElement("div");
+ actions.className="actions";
+
+ const download=document.createElement("button");
+ download.className="download";
+ download.textContent="⬇ Download APK";
+ download.addEventListener("click",()=>{
+  window.location.href=app.downloadUrl;
+ });
+
+ const details=document.createElement("button");
+ details.className="details";
+ details.textContent="App Details";
+ details.addEventListener("click",()=>showDetails(app));
+
+ actions.append(download,details);
+ card.append(appIcon,title,description,version,actions);
+
+ return card;
+}
+
+function makeHTMLToolCard(){
+ const card=document.createElement("article");
+ card.className="card";
+ card.dataset.name="html tool pro";
+ card.dataset.category="Tools";
+
+ card.innerHTML=`
+  <div class="app-icon orange" style="font-size:25px">HTML</div>
+  <h3>HTML TOOL PRO</h3>
+  <p>HTML Editor & APK Builder</p>
+  <span class="version">Web App</span>
+  <div class="actions">
+   <button class="download" onclick="openHTMLTool()">🌐 Open Website</button>
+   <button class="details" onclick="showHTMLDetails()">App Details</button>
+  </div>
+ `;
+
+ return card;
+}
+
+async function loadApps(){
+ const list=document.getElementById("appList");
+ const status=document.getElementById("loadStatus");
+
+ status.textContent="Loading apps from GitHub...";
+ list.innerHTML="";
+
+ try{
+  const response=await fetch(GITHUB_API,{
+   headers:{"Accept":"application/vnd.github+json"}
+  });
+
+  if(!response.ok){
+   throw new Error("GitHub API error: "+response.status);
+  }
+
+  const releases=await response.json();
+
+  allApps=[];
+
+  releases.forEach(release=>{
+   if(release.draft) return;
+
+   const apkAssets=(release.assets||[]).filter(asset=>
+    asset.name.toLowerCase().endsWith(".apk")
+   );
+
+   apkAssets.forEach(asset=>{
+    const appName=(release.name || release.tag_name || asset.name)
+     .replace(/\s*v?\d+(\.\d+)*$/i,"")
+     .trim();
+
+    allApps.push({
+     name:appName || asset.name.replace(/\.apk$/i,""),
+     description:release.body
+      ? release.body.replace(/[#*`]/g,"").trim().slice(0,150)
+      : "Download and enjoy this Android application.",
+     version:release.tag_name || "Latest Version",
+     downloadUrl:asset.browser_download_url,
+     assetName:asset.name,
+     category:getCategory(appName),
+     releaseUrl:release.html_url
+    });
+   });
+  });
+
+  // HTML TOOL PRO is a website, not an APK Release.
+  list.appendChild(makeHTMLToolCard());
+
+  allApps.forEach(app=>{
+   list.appendChild(makeAppCard(app));
+  });
+
+  status.textContent=allApps.length+
+   " APK file(s) loaded from GitHub Releases.";
+
+  if(allApps.length===0){
+   const empty=document.createElement("div");
+   empty.className="empty";
+   empty.textContent="No APK files found in published GitHub Releases yet.";
+   list.appendChild(empty);
+  }
+
+  applyFilters();
+
+ }catch(error){
+  console.error(error);
+  status.textContent="Could not load apps from GitHub. Please refresh the page.";
+
+  list.appendChild(makeHTMLToolCard());
+
+  const empty=document.createElement("div");
+  empty.className="empty";
+  empty.textContent="GitHub apps could not be loaded. Please try again later.";
+  list.appendChild(empty);
+ }
+}
+
+function applyFilters(){
  const query=document.getElementById("searchInput")
   .value.toLowerCase().trim();
 
- document.querySelectorAll(".card").forEach(card=>{
-  const name=card.dataset.name.toLowerCase();
-  card.style.display=name.includes(query)?"":"none";
+ document.querySelectorAll("#appList .card").forEach(card=>{
+  const name=card.dataset.name || "";
+  const category=card.dataset.category || "";
+
+  const matchesSearch=name.includes(query);
+  const matchesCategory=currentCategory==="All" ||
+   category===currentCategory;
+
+  card.style.display=
+   matchesSearch && matchesCategory ? "" : "none";
  });
+}
+
+function searchApps(){
+ applyFilters();
  goTo("apps");
 }
 
 document.getElementById("searchInput")
- .addEventListener("input",searchApps);
+ .addEventListener("input",applyFilters);
 
-// Category filtering
 function filterCategory(category,button){
+ currentCategory=category;
+
  document.querySelectorAll(".category").forEach(b=>{
   b.classList.remove("active");
  });
- button.classList.add("active");
 
- document.querySelectorAll(".card").forEach(card=>{
-  const match=category==="All" ||
-   card.dataset.category===category;
-  card.style.display=match?"":"none";
- });
+ button.classList.add("active");
+ applyFilters();
 }
 
-// Show all apps
 function showAll(){
  document.getElementById("searchInput").value="";
- document.querySelectorAll(".card").forEach(card=>{
-  card.style.display="";
- });
+ currentCategory="All";
+
  document.querySelectorAll(".category").forEach(b=>{
   b.classList.remove("active");
  });
+
  document.querySelector(".category").classList.add("active");
+ applyFilters();
  goTo("apps");
 }
 
-// Download APK
-function downloadApp(id){
- const url=APK_LINKS[id];
-
- if(!url){
-  alert("APK file has not been uploaded yet. Please add the APK download link in the website code.");
-  return;
- }
-
- const link=document.createElement("a");
- link.href=url;
- link.download="";
- document.body.appendChild(link);
- link.click();
- link.remove();
-}
-
-// Open HTML TOOL PRO
 function openHTMLTool(){
  window.open(HTML_TOOL_URL,"_blank");
 }
 
-// App details
-function showDetails(id){
- const app=APP_INFO[id];
- if(!app)return;
-
+function showDetails(app){
  document.getElementById("modalTitle").textContent=app.name;
  document.getElementById("modalDescription").textContent=app.description;
- document.getElementById("modalVersion").textContent=app.version;
+ document.getElementById("modalVersion").textContent=
+  app.version+" • "+app.assetName;
 
- const icon=document.getElementById("modalIcon");
- icon.textContent=app.icon;
- icon.className="app-icon "+app.color;
+ const icon=getIcon(app.name);
+ const modalIcon=document.getElementById("modalIcon");
+ modalIcon.textContent=icon.icon;
+ modalIcon.className="app-icon "+icon.color;
 
  const action=document.getElementById("modalAction");
+ action.textContent="⬇ Download APK";
+ action.onclick=()=>window.location.href=app.downloadUrl;
 
- if(id==="html"){
-  action.textContent="Open Website";
-  action.onclick=openHTMLTool;
- }else{
-  action.textContent="Download APK";
-  action.onclick=()=>downloadApp(id);
- }
+ document.getElementById("detailsModal").style.display="flex";
+}
+
+function showHTMLDetails(){
+ document.getElementById("modalTitle").textContent="HTML TOOL PRO";
+ document.getElementById("modalDescription").textContent=
+  "Create and edit HTML websites and build Android APK packages.";
+ document.getElementById("modalVersion").textContent="Online Website";
+
+ const icon=document.getElementById("modalIcon");
+ icon.textContent="HTML";
+ icon.className="app-icon orange";
+
+ const action=document.getElementById("modalAction");
+ action.textContent="Open Website";
+ action.onclick=openHTMLTool;
 
  document.getElementById("detailsModal").style.display="flex";
 }
@@ -573,16 +684,17 @@ function closeDetails(){
 }
 
 function outsideClose(event){
- if(event.target.id==="detailsModal"){
-  closeDetails();
- }
+ if(event.target.id==="detailsModal") closeDetails();
 }
 
-// Contact
 function contactOwner(){
- alert("Thank you for visiting JAYDEB DIGITAL APPS! Please add your contact email or WhatsApp link in the website code.");
+ alert("Thank you for visiting JAYDEB DIGITAL APPS!");
 }
 
+// Load all published APK releases automatically.
+loadApps();
+
+// Refresh the list when the visitor reloads the website.
 </script>
 </body>
 </html>
