@@ -1,0 +1,588 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>JAYDEB DIGITAL APPS</title>
+<meta name="description" content="Download useful Android apps from Jaydeb Digital Apps.">
+
+<style>
+*{box-sizing:border-box}
+body{
+ margin:0;
+ font-family:Arial,sans-serif;
+ background:#f4f6ff;
+ color:#17213c;
+}
+header{
+ background:linear-gradient(120deg,#0645d9,#087bff);
+ color:white;
+ padding:22px 16px;
+}
+.brand{
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ gap:12px;
+}
+.logo{
+ font-size:43px;
+}
+.brand h1{
+ font-size:clamp(21px,5vw,34px);
+ margin:0;
+ font-weight:900;
+}
+.brand span{color:#ffeb28}
+header p{
+ text-align:center;
+ margin:10px 0 0;
+ font-size:15px;
+}
+.search-area{
+ max-width:600px;
+ margin:18px auto 0;
+ display:flex;
+ background:white;
+ border-radius:30px;
+ padding:5px;
+}
+.search-area input{
+ flex:1;
+ min-width:0;
+ border:0;
+ outline:0;
+ padding:12px 15px;
+ font-size:15px;
+ border-radius:30px;
+}
+.search-area button{
+ border:0;
+ background:#073fc5;
+ color:white;
+ border-radius:25px;
+ padding:0 20px;
+ font-weight:bold;
+}
+nav{
+ display:flex;
+ gap:8px;
+ padding:12px;
+ background:white;
+ overflow-x:auto;
+ position:sticky;
+ top:0;
+ z-index:10;
+ box-shadow:0 3px 10px #0001;
+}
+nav button{
+ flex:1;
+ min-width:max-content;
+ border:0;
+ border-radius:25px;
+ padding:12px 17px;
+ background:#edf0ff;
+ color:#17316e;
+ font-weight:bold;
+ cursor:pointer;
+}
+nav button.active,nav button:hover{
+ background:#0759ed;
+ color:white;
+}
+.hero{
+ margin:18px auto;
+ max-width:1100px;
+ padding:35px 22px;
+ border-radius:18px;
+ background:linear-gradient(120deg,#071a88,#075df4,#7514cb);
+ color:white;
+ text-align:center;
+ overflow:hidden;
+}
+.hero h2{
+ font-size:clamp(25px,6vw,42px);
+ margin:0 0 12px;
+}
+.hero h2 span{color:#ffeb25}
+.hero p{font-size:17px}
+.hero button{
+ background:#16c64c;
+ border:0;
+ color:white;
+ padding:14px 25px;
+ border-radius:30px;
+ font-weight:bold;
+ font-size:16px;
+ cursor:pointer;
+}
+.container{
+ max-width:1100px;
+ margin:auto;
+ padding:12px;
+}
+.section-title{
+ display:flex;
+ justify-content:space-between;
+ align-items:center;
+ gap:10px;
+ margin:20px 0;
+}
+.section-title h2{margin:0;font-size:23px}
+.section-title button{
+ background:#0759ed;
+ color:white;
+ border:0;
+ padding:10px 16px;
+ border-radius:25px;
+ font-weight:bold;
+ cursor:pointer;
+}
+.categories{
+ display:flex;
+ gap:9px;
+ flex-wrap:wrap;
+ margin-bottom:20px;
+}
+.category{
+ border:1px solid #d7def4;
+ background:white;
+ color:#17316e;
+ padding:10px 17px;
+ border-radius:25px;
+ cursor:pointer;
+}
+.category.active{
+ background:#0759ed;
+ color:white;
+}
+.apps{
+ display:grid;
+ grid-template-columns:repeat(3,minmax(0,1fr));
+ gap:15px;
+}
+.card{
+ background:white;
+ border:1px solid #e0e4f5;
+ border-radius:17px;
+ padding:15px 10px;
+ text-align:center;
+ box-shadow:0 4px 14px #152b6410;
+}
+.app-icon{
+ width:90px;
+ height:90px;
+ border-radius:23px;
+ margin:0 auto 12px;
+ display:flex;
+ align-items:center;
+ justify-content:center;
+ font-size:48px;
+ color:white;
+ font-weight:bold;
+ box-shadow:0 5px 12px #0002;
+}
+.blue{background:linear-gradient(135deg,#08aaff,#063cd9)}
+.purple{background:linear-gradient(135deg,#d42aff,#6410d8)}
+.orange{background:linear-gradient(135deg,#ff9d16,#e83b00)}
+.card h3{font-size:17px;margin:7px 0}
+.card p{font-size:13px;color:#68738b;min-height:32px}
+.version{
+ display:inline-block;
+ background:#eaf0ff;
+ color:#0646c7;
+ border-radius:20px;
+ padding:5px 12px;
+ font-size:12px;
+ margin:5px 0 12px;
+}
+.actions{
+ display:flex;
+ flex-direction:column;
+ gap:7px;
+}
+.download,.details{
+ width:100%;
+ padding:11px 5px;
+ border:0;
+ border-radius:9px;
+ color:white;
+ font-weight:bold;
+ cursor:pointer;
+}
+.download{background:#0759ed}
+.details{background:#edf1ff;color:#0646c7}
+.download:hover{background:#0039ad}
+.details:hover{background:#dce6ff}
+.empty{
+ grid-column:1/-1;
+ text-align:center;
+ padding:35px;
+ color:#68738b;
+ background:white;
+ border-radius:15px;
+}
+.info-section{
+ background:white;
+ border-radius:16px;
+ padding:22px;
+ margin:25px 0;
+ line-height:1.7;
+}
+footer{
+ background:#062eaa;
+ color:white;
+ text-align:center;
+ padding:25px 12px;
+ margin-top:30px;
+}
+footer p{margin:8px}
+footer a{color:white}
+.modal{
+ display:none;
+ position:fixed;
+ inset:0;
+ z-index:50;
+ background:#0009;
+ align-items:center;
+ justify-content:center;
+ padding:15px;
+}
+.modal-box{
+ background:white;
+ width:100%;
+ max-width:420px;
+ border-radius:18px;
+ padding:25px;
+ text-align:center;
+ position:relative;
+}
+.close{
+ position:absolute;
+ right:15px;
+ top:12px;
+ border:0;
+ background:#eee;
+ border-radius:50%;
+ width:32px;
+ height:32px;
+ cursor:pointer;
+}
+.modal-box .download{margin-top:12px}
+@media(max-width:650px){
+ .apps{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+ .card{padding:12px 7px}
+ .app-icon{width:75px;height:75px;font-size:40px}
+ .card h3{font-size:15px}
+ .card p{font-size:12px}
+ nav button{padding:11px 14px}
+}
+@media(max-width:360px){
+ .apps{grid-template-columns:1fr}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+ <div class="brand">
+  <div class="logo">▶️</div>
+  <h1>JAYDEB <span>DIGITAL APPS</span></h1>
+ </div>
+ <p>Download Best Android Apps Free</p>
+
+ <div class="search-area">
+  <input id="searchInput" type="search"
+   placeholder="Search your favourite apps..."
+   aria-label="Search apps">
+  <button onclick="searchApps()">Search</button>
+ </div>
+</header>
+
+<nav>
+ <button class="active" onclick="goTo('home',this)">⌂ Home</button>
+ <button onclick="goTo('apps',this)">▦ Apps</button>
+ <button onclick="goTo('categories',this)">▣ Categories</button>
+ <button onclick="goTo('about',this)">ⓘ About</button>
+ <button onclick="goTo('contact',this)">✉ Contact</button>
+</nav>
+
+<section class="hero" id="home">
+ <h2>Your One Stop <span>Android Apps Store</span></h2>
+ <p>Discover • Download • Enjoy</p>
+ <button onclick="goTo('apps')">⬇ Explore Apps</button>
+</section>
+
+<main class="container">
+
+ <section id="categories">
+  <div class="section-title">
+   <h2>📂 Categories</h2>
+  </div>
+
+  <div class="categories">
+   <button class="category active" onclick="filterCategory('All',this)">All Apps</button>
+   <button class="category" onclick="filterCategory('Media',this)">🎬 Media</button>
+   <button class="category" onclick="filterCategory('Tools',this)">🛠 Tools</button>
+   <button class="category" onclick="filterCategory('Other',this)">📱 Other</button>
+  </div>
+ </section>
+
+ <section id="apps">
+  <div class="section-title">
+   <h2>⭐ Popular Apps</h2>
+   <button onclick="showAll()">View All →</button>
+  </div>
+
+  <div class="apps" id="appList">
+
+   <article class="card" data-name="LB Video MP3 Player"
+    data-category="Media">
+    <div class="app-icon blue">▶</div>
+    <h3>LB Video MP3 Player</h3>
+    <p>Video & Audio Player</p>
+    <span class="version">Version 1.0.0</span>
+    <div class="actions">
+     <button class="download"
+      onclick="downloadApp('lb')">⬇ Download APK</button>
+     <button class="details"
+      onclick="showDetails('lb')">App Details</button>
+    </div>
+   </article>
+
+   <article class="card" data-name="LT Media Player"
+    data-category="Media">
+    <div class="app-icon purple">♫</div>
+    <h3>LT Media Player</h3>
+    <p>Music & Media Player</p>
+    <span class="version">Version 1.0.0</span>
+    <div class="actions">
+     <button class="download"
+      onclick="downloadApp('lt')">⬇ Download APK</button>
+     <button class="details"
+      onclick="showDetails('lt')">App Details</button>
+    </div>
+   </article>
+
+   <article class="card" data-name="HTML TOOL PRO"
+    data-category="Tools">
+    <div class="app-icon orange" style="font-size:25px">HTML</div>
+    <h3>HTML TOOL PRO</h3>
+    <p>HTML Editor & APK Builder</p>
+    <span class="version">Web App</span>
+    <div class="actions">
+     <button class="download"
+      onclick="openHTMLTool()">🌐 Open Website</button>
+     <button class="details"
+      onclick="showDetails('html')">App Details</button>
+    </div>
+   </article>
+
+  </div>
+ </section>
+
+ <section class="info-section" id="about">
+  <h2>ℹ️ About Us</h2>
+  <p>
+   Welcome to JAYDEB DIGITAL APPS.
+   Discover useful Android applications,
+   media players and digital tools in one place.
+   Our goal is to provide easy access to useful apps.
+  </p>
+ </section>
+
+ <section class="info-section" id="contact">
+  <h2>✉ Contact Us</h2>
+  <p>
+   For app support, suggestions and business enquiries,
+   please contact the website owner.
+  </p>
+  <button class="download" onclick="contactOwner()">
+   Contact Website Owner
+  </button>
+ </section>
+
+</main>
+
+<footer>
+ <h3>JAYDEB DIGITAL APPS</h3>
+ <p>Download • Use • Enjoy</p>
+ <p>© <span id="year"></span> Jaydeb Digital Apps. All Rights Reserved.</p>
+ <p>Made with ❤️</p>
+</footer>
+
+<div class="modal" id="detailsModal" onclick="outsideClose(event)">
+ <div class="modal-box">
+  <button class="close" onclick="closeDetails()">✕</button>
+  <div class="app-icon blue" id="modalIcon">▶</div>
+  <h2 id="modalTitle">App Name</h2>
+  <p id="modalDescription"></p>
+  <p id="modalVersion"></p>
+  <button class="download" id="modalAction">Download</button>
+ </div>
+</div>
+
+<script>
+
+// ADD YOUR REAL APK LINKS HERE WHEN READY
+const APK_LINKS = {
+ lb: "",
+ lt: ""
+};
+
+// HTML TOOL PRO website
+const HTML_TOOL_URL =
+ "https://jaydebbarua05-ship-it.github.io/HTML-TOOL-PRO/";
+
+// App information
+const APP_INFO = {
+ lb:{
+  name:"LB Video MP3 Player",
+  description:"Play your favourite video and audio files with LB Video MP3 Player.",
+  version:"Version 1.0.0",
+  icon:"▶",
+  color:"blue"
+ },
+ lt:{
+  name:"LT Media Player",
+  description:"Enjoy music and media with LT Media Player.",
+  version:"Version 1.0.0",
+  icon:"♫",
+  color:"purple"
+ },
+ html:{
+  name:"HTML TOOL PRO",
+  description:"Create and edit HTML websites and build Android APK packages.",
+  version:"Online Website",
+  icon:"HTML",
+  color:"orange"
+ }
+};
+
+document.getElementById("year").textContent =
+ new Date().getFullYear();
+
+// Navigation
+function goTo(id,button){
+ const target=document.getElementById(id);
+ if(target){
+  target.scrollIntoView({behavior:"smooth"});
+ }
+ if(button){
+  document.querySelectorAll("nav button").forEach(b=>{
+   b.classList.remove("active");
+  });
+  button.classList.add("active");
+ }
+}
+
+// Search
+function searchApps(){
+ const query=document.getElementById("searchInput")
+  .value.toLowerCase().trim();
+
+ document.querySelectorAll(".card").forEach(card=>{
+  const name=card.dataset.name.toLowerCase();
+  card.style.display=name.includes(query)?"":"none";
+ });
+ goTo("apps");
+}
+
+document.getElementById("searchInput")
+ .addEventListener("input",searchApps);
+
+// Category filtering
+function filterCategory(category,button){
+ document.querySelectorAll(".category").forEach(b=>{
+  b.classList.remove("active");
+ });
+ button.classList.add("active");
+
+ document.querySelectorAll(".card").forEach(card=>{
+  const match=category==="All" ||
+   card.dataset.category===category;
+  card.style.display=match?"":"none";
+ });
+}
+
+// Show all apps
+function showAll(){
+ document.getElementById("searchInput").value="";
+ document.querySelectorAll(".card").forEach(card=>{
+  card.style.display="";
+ });
+ document.querySelectorAll(".category").forEach(b=>{
+  b.classList.remove("active");
+ });
+ document.querySelector(".category").classList.add("active");
+ goTo("apps");
+}
+
+// Download APK
+function downloadApp(id){
+ const url=APK_LINKS[id];
+
+ if(!url){
+  alert("APK file has not been uploaded yet. Please add the APK download link in the website code.");
+  return;
+ }
+
+ const link=document.createElement("a");
+ link.href=url;
+ link.download="";
+ document.body.appendChild(link);
+ link.click();
+ link.remove();
+}
+
+// Open HTML TOOL PRO
+function openHTMLTool(){
+ window.open(HTML_TOOL_URL,"_blank");
+}
+
+// App details
+function showDetails(id){
+ const app=APP_INFO[id];
+ if(!app)return;
+
+ document.getElementById("modalTitle").textContent=app.name;
+ document.getElementById("modalDescription").textContent=app.description;
+ document.getElementById("modalVersion").textContent=app.version;
+
+ const icon=document.getElementById("modalIcon");
+ icon.textContent=app.icon;
+ icon.className="app-icon "+app.color;
+
+ const action=document.getElementById("modalAction");
+
+ if(id==="html"){
+  action.textContent="Open Website";
+  action.onclick=openHTMLTool;
+ }else{
+  action.textContent="Download APK";
+  action.onclick=()=>downloadApp(id);
+ }
+
+ document.getElementById("detailsModal").style.display="flex";
+}
+
+function closeDetails(){
+ document.getElementById("detailsModal").style.display="none";
+}
+
+function outsideClose(event){
+ if(event.target.id==="detailsModal"){
+  closeDetails();
+ }
+}
+
+// Contact
+function contactOwner(){
+ alert("Thank you for visiting JAYDEB DIGITAL APPS! Please add your contact email or WhatsApp link in the website code.");
+}
+
+</script>
+</body>
+</html>
