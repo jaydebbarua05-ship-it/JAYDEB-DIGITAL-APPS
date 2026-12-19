@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -541,6 +542,22 @@ async function loadApps(){
    );
 
    apkAssets.forEach(asset=>{
+
+    // Remove ONLY HTML TOOL PRO-VIEWER APK.
+    // Keep HTML TOOL PRO website card.
+    const releaseInfo=[
+     release.name || "",
+     release.tag_name || "",
+     asset.name || ""
+    ].join(" ").toLowerCase().replace(/[_\s]+/g,"-");
+
+    if(
+     releaseInfo.includes("html-tool-pro-viewer") ||
+     releaseInfo.includes("html-viewer")
+    ){
+     return;
+    }
+
     const appName=(release.name || release.tag_name || asset.name)
      .replace(/\s*v?\d+(\.\d+)*$/i,"")
      .trim();
@@ -559,7 +576,7 @@ async function loadApps(){
    });
   });
 
-  // HTML TOOL PRO is a website, not an APK Release.
+  // Keep HTML TOOL PRO website card.
   list.appendChild(makeHTMLToolCard());
 
   allApps.forEach(app=>{
@@ -582,6 +599,7 @@ async function loadApps(){
   console.error(error);
   status.textContent="Could not load apps from GitHub. Please refresh the page.";
 
+  // Keep HTML TOOL PRO website even if GitHub fails.
   list.appendChild(makeHTMLToolCard());
 
   const empty=document.createElement("div");
