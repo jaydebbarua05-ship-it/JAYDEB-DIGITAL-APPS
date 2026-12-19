@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -397,9 +398,6 @@ footer a{color:white}
 const GITHUB_API =
  "https://api.github.com/repos/jaydebbarua05-ship-it/JAYDEB-DIGITAL-APPS/releases?per_page=100";
 
-const HTML_TOOL_URL =
- "https://jaydebbarua05-ship-it.github.io/HTML-TOOL-PRO/";
-
 let allApps = [];
 let currentCategory = "All";
 
@@ -493,26 +491,6 @@ function makeAppCard(app){
  return card;
 }
 
-function makeHTMLToolCard(){
- const card=document.createElement("article");
- card.className="card";
- card.dataset.name="html tool pro";
- card.dataset.category="Tools";
-
- card.innerHTML=`
-  <div class="app-icon orange" style="font-size:25px">HTML</div>
-  <h3>HTML TOOL PRO</h3>
-  <p>HTML Editor & APK Builder</p>
-  <span class="version">Web App</span>
-  <div class="actions">
-   <button class="download" onclick="openHTMLTool()">🌐 Open Website</button>
-   <button class="details" onclick="showHTMLDetails()">App Details</button>
-  </div>
- `;
-
- return card;
-}
-
 async function loadApps(){
  const list=document.getElementById("appList");
  const status=document.getElementById("loadStatus");
@@ -559,9 +537,6 @@ async function loadApps(){
    });
   });
 
-  // HTML TOOL PRO is a website, not an APK Release.
-  list.appendChild(makeHTMLToolCard());
-
   allApps.forEach(app=>{
    list.appendChild(makeAppCard(app));
   });
@@ -581,8 +556,6 @@ async function loadApps(){
  }catch(error){
   console.error(error);
   status.textContent="Could not load apps from GitHub. Please refresh the page.";
-
-  list.appendChild(makeHTMLToolCard());
 
   const empty=document.createElement("div");
   empty.className="empty";
@@ -640,10 +613,6 @@ function showAll(){
  goTo("apps");
 }
 
-function openHTMLTool(){
- window.open(HTML_TOOL_URL,"_blank");
-}
-
 function showDetails(app){
  document.getElementById("modalTitle").textContent=app.name;
  document.getElementById("modalDescription").textContent=app.description;
@@ -662,23 +631,6 @@ function showDetails(app){
  document.getElementById("detailsModal").style.display="flex";
 }
 
-function showHTMLDetails(){
- document.getElementById("modalTitle").textContent="HTML TOOL PRO";
- document.getElementById("modalDescription").textContent=
-  "Create and edit HTML websites and build Android APK packages.";
- document.getElementById("modalVersion").textContent="Online Website";
-
- const icon=document.getElementById("modalIcon");
- icon.textContent="HTML";
- icon.className="app-icon orange";
-
- const action=document.getElementById("modalAction");
- action.textContent="Open Website";
- action.onclick=openHTMLTool;
-
- document.getElementById("detailsModal").style.display="flex";
-}
-
 function closeDetails(){
  document.getElementById("detailsModal").style.display="none";
 }
@@ -688,13 +640,11 @@ function outsideClose(event){
 }
 
 function contactOwner(){
- alert("Thank you for visiting JAYDEB DIGITAL APPS!");
+ window.location.href="mailto:jaydebbarua05@gmail.com?subject=JAYDEB%20DIGITAL%20APPS%20Enquiry";
 }
 
 // Load all published APK releases automatically.
 loadApps();
-
-// Refresh the list when the visitor reloads the website.
 </script>
 </body>
 </html>
