@@ -398,9 +398,6 @@ footer a{color:white}
 const GITHUB_API =
  "https://api.github.com/repos/jaydebbarua05-ship-it/JAYDEB-DIGITAL-APPS/releases?per_page=100";
 
-const HTML_TOOL_URL =
- "https://jaydebbarua05-ship-it.github.io/HTML-TOOL-PRO/";
-
 let allApps = [];
 let currentCategory = "All";
 
@@ -499,26 +496,6 @@ function makeAppCard(app){
  return card;
 }
 
-function makeHTMLToolCard(){
- const card=document.createElement("article");
- card.className="card";
- card.dataset.name="html tool pro";
- card.dataset.category="Tools";
-
- card.innerHTML=`
-  <div class="app-icon orange" style="font-size:25px">HTML</div>
-  <h3>HTML TOOL PRO</h3>
-  <p>HTML Editor & APK Builder</p>
-  <span class="version">Web App</span>
-  <div class="actions">
-   <button class="download" onclick="openHTMLTool()">🌐 Open Website</button>
-   <button class="details" onclick="showHTMLDetails()">App Details</button>
-  </div>
- `;
-
- return card;
-}
-
 async function loadApps(){
  const list=document.getElementById("appList");
  const status=document.getElementById("loadStatus");
@@ -554,10 +531,11 @@ async function loadApps(){
      asset.name || ""
     ].join(" ").toLowerCase();
 
-    // LT HTML Viewer is now allowed.
-    // Only exclude HTML TOOL PRO Viewer if explicitly named.
+    // Exclude HTML TOOL PRO and its HTML Viewer APK.
     if(
-     releaseInfo.includes("html-tool-pro-viewer")
+     releaseInfo.includes("html-tool-pro") ||
+     releaseInfo.includes("html tool pro") ||
+     releaseInfo.includes("html_tool_pro")
     ){
      return;
     }
@@ -565,7 +543,7 @@ async function loadApps(){
     let appName=release.name || release.tag_name ||
      asset.name.replace(/\.apk$/i,"");
 
-    // Use the intended product name for LT HTML Viewer.
+    // Keep LT HTML Viewer available.
     if(/lt[-_ ]?html[-_ ]?viewer/i.test(releaseInfo)){
      appName="LT HTML Viewer";
     }
@@ -590,9 +568,6 @@ async function loadApps(){
    });
   });
 
-  // Keep HTML TOOL PRO website card.
-  list.appendChild(makeHTMLToolCard());
-
   allApps.forEach(app=>{
    list.appendChild(makeAppCard(app));
   });
@@ -612,8 +587,6 @@ async function loadApps(){
  }catch(error){
   console.error(error);
   status.textContent="Could not load apps from GitHub. Please refresh the page.";
-
-  list.appendChild(makeHTMLToolCard());
 
   const empty=document.createElement("div");
   empty.className="empty";
@@ -671,10 +644,6 @@ function showAll(){
  goTo("apps");
 }
 
-function openHTMLTool(){
- window.open(HTML_TOOL_URL,"_blank");
-}
-
 function showDetails(app){
  document.getElementById("modalTitle").textContent=app.name;
  document.getElementById("modalDescription").textContent=app.description;
@@ -695,24 +664,6 @@ function showDetails(app){
  document.getElementById("detailsModal").style.display="flex";
 }
 
-function showHTMLDetails(){
- document.getElementById("modalTitle").textContent="HTML TOOL PRO";
- document.getElementById("modalDescription").textContent=
-  "Create and edit HTML websites and build Android APK packages.";
- document.getElementById("modalVersion").textContent="Online Website";
-
- const icon=document.getElementById("modalIcon");
- icon.textContent="HTML";
- icon.className="app-icon orange";
- icon.style.fontSize="25px";
-
- const action=document.getElementById("modalAction");
- action.textContent="Open Website";
- action.onclick=openHTMLTool;
-
- document.getElementById("detailsModal").style.display="flex";
-}
-
 function closeDetails(){
  document.getElementById("detailsModal").style.display="none";
 }
@@ -726,7 +677,6 @@ function contactOwner(){
 }
 
 loadApps();
-
 </script>
 </body>
 </html>
