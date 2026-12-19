@@ -429,7 +429,8 @@ function getCategory(name){
  }
 
  if(n.includes("tool") || n.includes("builder") ||
-    n.includes("editor")){
+    n.includes("editor") || n.includes("viewer") ||
+    n.includes("html")){
   return "Tools";
  }
 
@@ -438,6 +439,9 @@ function getCategory(name){
 
 function getIcon(name){
  const n=name.toLowerCase();
+
+ if(n.includes("html") && n.includes("viewer"))
+  return {icon:"HTML",color:"orange"};
 
  if(n.includes("video") || n.includes("player"))
   return {icon:"▶",color:"blue"};
@@ -462,6 +466,7 @@ function makeAppCard(app){
  const appIcon=document.createElement("div");
  appIcon.className="app-icon "+icon.color;
  appIcon.textContent=icon.icon;
+ if(icon.icon==="HTML") appIcon.style.fontSize="25px";
 
  const title=document.createElement("h3");
  title.textContent=app.name;
@@ -543,30 +548,39 @@ async function loadApps(){
 
    apkAssets.forEach(asset=>{
 
-    // Remove ONLY HTML TOOL PRO-VIEWER APK.
-    // Keep HTML TOOL PRO website card.
     const releaseInfo=[
      release.name || "",
      release.tag_name || "",
      asset.name || ""
-    ].join(" ").toLowerCase().replace(/[_\s]+/g,"-");
+    ].join(" ").toLowerCase();
 
+    // LT HTML Viewer is now allowed.
+    // Only exclude HTML TOOL PRO Viewer if explicitly named.
     if(
-     releaseInfo.includes("html-tool-pro-viewer") ||
-     releaseInfo.includes("html-viewer")
+     releaseInfo.includes("html-tool-pro-viewer")
     ){
      return;
     }
 
-    const appName=(release.name || release.tag_name || asset.name)
+    let appName=release.name || release.tag_name ||
+     asset.name.replace(/\.apk$/i,"");
+
+    // Use the intended product name for LT HTML Viewer.
+    if(/lt[-_ ]?html[-_ ]?viewer/i.test(releaseInfo)){
+     appName="LT HTML Viewer";
+    }
+
+    appName=appName
      .replace(/\s*v?\d+(\.\d+)*$/i,"")
      .trim();
 
     allApps.push({
      name:appName || asset.name.replace(/\.apk$/i,""),
-     description:release.body
-      ? release.body.replace(/[#*`]/g,"").trim().slice(0,150)
-      : "Download and enjoy this Android application.",
+     description:/lt[-_ ]?html[-_ ]?viewer/i.test(releaseInfo)
+      ? "Open, view and download HTML files on Android."
+      : release.body
+       ? release.body.replace(/[#*`]/g,"").trim().slice(0,150)
+       : "Download and enjoy this Android application.",
      version:release.tag_name || "Latest Version",
      downloadUrl:asset.browser_download_url,
      assetName:asset.name,
@@ -599,7 +613,6 @@ async function loadApps(){
   console.error(error);
   status.textContent="Could not load apps from GitHub. Please refresh the page.";
 
-  // Keep HTML TOOL PRO website even if GitHub fails.
   list.appendChild(makeHTMLToolCard());
 
   const empty=document.createElement("div");
@@ -672,6 +685,8 @@ function showDetails(app){
  const modalIcon=document.getElementById("modalIcon");
  modalIcon.textContent=icon.icon;
  modalIcon.className="app-icon "+icon.color;
+ if(icon.icon==="HTML") modalIcon.style.fontSize="25px";
+ else modalIcon.style.fontSize="";
 
  const action=document.getElementById("modalAction");
  action.textContent="⬇ Download APK";
@@ -689,6 +704,7 @@ function showHTMLDetails(){
  const icon=document.getElementById("modalIcon");
  icon.textContent="HTML";
  icon.className="app-icon orange";
+ icon.style.fontSize="25px";
 
  const action=document.getElementById("modalAction");
  action.textContent="Open Website";
@@ -706,13 +722,11 @@ function outsideClose(event){
 }
 
 function contactOwner(){
- alert("Thank you for visiting JAYDEB DIGITAL APPS!");
+ window.location.href="mailto:jaydebbarua05@gmail.com";
 }
 
-// Load all published APK releases automatically.
 loadApps();
 
-// Refresh the list when the visitor reloads the website.
 </script>
 </body>
 </html>
