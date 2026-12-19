@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -398,6 +397,10 @@ footer a{color:white}
 const GITHUB_API =
  "https://api.github.com/repos/jaydebbarua05-ship-it/JAYDEB-DIGITAL-APPS/releases?per_page=100";
 
+// LT Calculator APK uploaded directly to the main repository
+const LT_CALCULATOR_URL =
+ "https://raw.githubusercontent.com/jaydebbarua05-ship-it/JAYDEB-DIGITAL-APPS/main/LT%20Calculator.apk";
+
 let allApps = [];
 let currentCategory = "All";
 
@@ -427,7 +430,7 @@ function getCategory(name){
 
  if(n.includes("tool") || n.includes("builder") ||
     n.includes("editor") || n.includes("viewer") ||
-    n.includes("html")){
+    n.includes("html") || n.includes("calculator")){
   return "Tools";
  }
 
@@ -436,6 +439,9 @@ function getCategory(name){
 
 function getIcon(name){
  const n=name.toLowerCase();
+
+ if(n.includes("calculator"))
+  return {icon:"🧮",color:"blue"};
 
  if(n.includes("html") && n.includes("viewer"))
   return {icon:"HTML",color:"orange"};
@@ -531,7 +537,6 @@ async function loadApps(){
      asset.name || ""
     ].join(" ").toLowerCase();
 
-    // Exclude HTML TOOL PRO and its HTML Viewer APK.
     if(
      releaseInfo.includes("html-tool-pro") ||
      releaseInfo.includes("html tool pro") ||
@@ -543,7 +548,6 @@ async function loadApps(){
     let appName=release.name || release.tag_name ||
      asset.name.replace(/\.apk$/i,"");
 
-    // Keep LT HTML Viewer available.
     if(/lt[-_ ]?html[-_ ]?viewer/i.test(releaseInfo)){
      appName="LT HTML Viewer";
     }
@@ -568,12 +572,30 @@ async function loadApps(){
    });
   });
 
+  // Add LT Calculator from the repository's main branch
+  // Avoid adding it twice if a release with the same name exists.
+  const calculatorExists=allApps.some(app=>
+   app.name.toLowerCase().includes("lt calculator")
+  );
+
+  if(!calculatorExists){
+   allApps.unshift({
+    name:"LT Calculator",
+    description:"Simple and useful Android calculator application.",
+    version:"Latest Version",
+    downloadUrl:LT_CALCULATOR_URL,
+    assetName:"LT Calculator.apk",
+    category:"Tools",
+    releaseUrl:""
+   });
+  }
+
   allApps.forEach(app=>{
    list.appendChild(makeAppCard(app));
   });
 
   status.textContent=allApps.length+
-   " APK file(s) loaded from GitHub Releases.";
+   " APK file(s) loaded from GitHub.";
 
   if(allApps.length===0){
    const empty=document.createElement("div");
@@ -586,12 +608,25 @@ async function loadApps(){
 
  }catch(error){
   console.error(error);
-  status.textContent="Could not load apps from GitHub. Please refresh the page.";
 
-  const empty=document.createElement("div");
-  empty.className="empty";
-  empty.textContent="GitHub apps could not be loaded. Please try again later.";
-  list.appendChild(empty);
+  // Still show LT Calculator if GitHub Releases API is unavailable.
+  allApps=[{
+   name:"LT Calculator",
+   description:"Simple and useful Android calculator application.",
+   version:"Latest Version",
+   downloadUrl:LT_CALCULATOR_URL,
+   assetName:"LT Calculator.apk",
+   category:"Tools",
+   releaseUrl:""
+  }];
+
+  list.innerHTML="";
+  allApps.forEach(app=>{
+   list.appendChild(makeAppCard(app));
+  });
+
+  status.textContent="LT Calculator loaded. Other apps could not be loaded.";
+  applyFilters();
  }
 }
 
