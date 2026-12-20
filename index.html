@@ -344,7 +344,6 @@ const REPO =
   "https://api.github.com/repos/jaydebbarua05-ship-it/JAYDEB-DIGITAL-APPS";
 
 const CONTENTS_API = REPO + "/contents/";
-const RELEASES_API = REPO + "/releases?per_page=100";
 
 const HTML_TOOL_URL =
   "https://jaydebbarua05-ship-it.github.io/HTML-TOOL-PRO/";
@@ -401,42 +400,25 @@ function getIcon(name) {
   return "📱";
 }
 
-function normalizeName(name) {
-  return name.toLowerCase()
-    .replace(/\.apk$/i, "")
-    .replace(/[._-]+/g, " ")
-    .replace(/\s+v?\d+(?:\.\d+)*$/i, "")
-    .replace(/\s+/g, " ")
-    .trim();
-}
-
-function addApp(name, url, source) {
+function addApp(name, url) {
   if (!name || !url) return;
 
   const appName = cleanAppName(name);
-  const key = normalizeName(appName);
-
-  const existingIndex = allApps.findIndex(
-    app => normalizeName(app.name) === key
-  );
 
   const app = {
     name: appName,
     url: url,
     category: getCategory(appName),
     icon: getIcon(appName),
-    source: source || "APK Download"
+    source: "Repository APK"
   };
 
-  if (existingIndex !== -1) {
-    // Repository APK takes priority over an older Release APK.
-    if (source === "Repository APK") {
-      allApps[existingIndex] = app;
-    }
-    return;
-  }
+  // Prevent duplicate app cards.
+  const key = appName.toLowerCase();
 
-  allApps.push(app);
+  if (!allApps.some(item => item.name.toLowerCase() === key)) {
+    allApps.push(app);
+  }
 }
 
 async function loadRepositoryApps() {
@@ -449,17 +431,17 @@ async function loadRepositoryApps() {
 
     const files = await response.json();
 
+    if (!Array.isArray(files)) {
+      throw new Error("Invalid repository response");
+    }
+
     files.forEach(file => {
       if (
         file.type === "file" &&
         /\.apk$/i.test(file.name) &&
         file.download_url
       ) {
-        addApp(
-          file.name,
-          file.download_url,
-          "Repository APK"
-        );
+        addApp(file.name, file.download_url);
       }
     });
 
@@ -468,43 +450,7 @@ async function loadRepositoryApps() {
   }
 }
 
-async function loadReleaseApps() {
-  try {
-    const response = await fetch(RELEASES_API);
-
-    if (!response.ok) {
-      throw new Error("Releases could not be loaded");
-    }
-
-    const releases = await response.json();
-
-    releases.forEach(release => {
-      (release.assets || []).forEach(asset => {
-        if (
-          /\.apk$/i.test(asset.name) &&
-          asset.browser_download_url
-        ) {
-          addApp(
-            asset.name,
-            asset.browser_download_url,
-            "GitHub Release"
-          );
-        }
-      });
-    });
-
-  } catch (error) {
-    console.error("Release APK error:", error);
-  }
-}
-
 function addHTMLToolCard() {
-  const key = normalizeName("HTML TOOL PRO");
-
-  if (allApps.some(app => normalizeName(app.name) === key)) {
-    return;
-  }
-
   allApps.push({
     name: "HTML TOOL PRO",
     url: HTML_TOOL_URL,
@@ -518,9 +464,9 @@ function addHTMLToolCard() {
 function renderApps() {
   const grid = document.getElementById("appsGrid");
   const empty = document.getElementById("emptyMessage");
-  const search = document.getElementById("searchInput").value
-    .toLowerCase()
-    .trim();
+
+  const search = document.getElementById("searchInput")
+    .value.toLowerCase().trim();
 
   grid.innerHTML = "";
 
@@ -603,20 +549,17 @@ async function loadApps() {
 
   allApps = [];
 
-  // Load root APKs first, so they replace older release versions.
+  status.textContent = "Loading apps...";
+
   await loadRepositoryApps();
 
-  // Keep older apps available from GitHub Releases.
-  await loadReleaseApps();
-
-  // Always keep the HTML TOOL PRO website card.
   addHTMLToolCard();
 
   renderApps();
 
-  status.textContent = allApps.length
+  status.textContent = allApps.length > 1
     ? "Apps loaded successfully."
-    : "No apps found. Please try again later.";
+    : "No APK files found in the repository.";
 }
 
 loadApps();
