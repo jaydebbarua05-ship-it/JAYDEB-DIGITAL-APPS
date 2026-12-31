@@ -475,7 +475,6 @@ function createAppCard(app){
 link.setAttribute("rel", "noopener");
 
 link.addEventListener("click", function(event) {
-
   if (
     window.AndroidDownloader &&
     typeof window.AndroidDownloader.downloadApk === "function"
@@ -487,7 +486,6 @@ link.addEventListener("click", function(event) {
       app.filename
     );
   }
-
 });
 
   card.append(icon,title,desc,tag,document.createElement("br"),link);
