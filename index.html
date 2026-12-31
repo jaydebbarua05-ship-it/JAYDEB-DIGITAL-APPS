@@ -471,8 +471,24 @@ function createAppCard(app){
   link.className = "btn";
   link.href = app.download;
   link.textContent = "Download APK";
-  link.setAttribute("download",app.filename);
-  link.setAttribute("rel","noopener");
+  link.setAttribute("download", app.filename);
+link.setAttribute("rel", "noopener");
+
+link.addEventListener("click", function(event) {
+
+  if (
+    window.AndroidDownloader &&
+    typeof window.AndroidDownloader.downloadApk === "function"
+  ) {
+    event.preventDefault();
+
+    window.AndroidDownloader.downloadApk(
+      app.download,
+      app.filename
+    );
+  }
+
+});
 
   card.append(icon,title,desc,tag,document.createElement("br"),link);
 
