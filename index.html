@@ -474,53 +474,17 @@ function createAppCard(app){
   link.setAttribute("download", app.filename);
 link.setAttribute("rel", "noopener");
 
-link.addEventListener("click", async function(event) {
+link.addEventListener("click", function(event) {
   if (
     window.AndroidDownloader &&
-    typeof window.AndroidDownloader.saveBase64File === "function"
+    typeof window.AndroidDownloader.downloadApk === "function"
   ) {
     event.preventDefault();
 
-    try {
-      const response = await fetch(app.download);
-
-      if (!response.ok) {
-        throw new Error("APK download failed");
-      }
-
-      const blob = await response.blob();
-
-      const reader = new FileReader();
-
-      reader.onload = function() {
-        try {
-          const dataURL = String(reader.result || "");
-          const base64 = dataURL.split(",")[1];
-
-          if (!base64) {
-            throw new Error("APK conversion failed");
-          }
-
-          window.AndroidDownloader.saveBase64File(
-            base64,
-            app.filename,
-            "application/vnd.android.package-archive"
-          );
-
-        } catch(error) {
-          alert("APK Save Error: " + error.message);
-        }
-      };
-
-      reader.onerror = function() {
-        alert("APK file reading failed");
-      };
-
-      reader.readAsDataURL(blob);
-
-    } catch(error) {
-      alert("Download Error: " + error.message);
-    }
+    window.AndroidDownloader.downloadApk(
+      app.download,
+      app.filename
+    );
   }
 });
 
