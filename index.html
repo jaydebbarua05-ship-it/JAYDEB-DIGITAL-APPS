@@ -623,10 +623,11 @@ async function loadApps(){
       const info = getAppInfo(file.name);
 
       return {
-        ...info,
-        filename:file.name,
-        download:file.download_url
-      };
+  ...info,
+  filename:file.name,
+  download:
+    `https://raw.githubusercontent.com/${OWNER}/${REPO}/main/${encodeURIComponent(file.name)}`
+};
 
     });
 
