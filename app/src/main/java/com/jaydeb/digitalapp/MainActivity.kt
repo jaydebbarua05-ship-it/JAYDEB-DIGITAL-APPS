@@ -1,3 +1,4 @@
+
 package com.jaydeb.digitalapp
 
 import android.annotation.SuppressLint
@@ -213,9 +214,12 @@ class MainActivity : ComponentActivity() {
                 fileName = "download"
             }
 
-            // Convert APK filename to .apk
+            // Force APK extension for APK downloads
             if (isApk) {
-                fileName = fileName.substringBeforeLast(".") + ".apk"
+                fileName = fileName
+                    .substringBeforeLast(".")
+                    .removeSuffix(".")
+                    .ifBlank { "download" } + ".apk"
             }
 
             // Detect MIME type
